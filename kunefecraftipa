@@ -1,0 +1,34 @@
+name: KunefeCraft IPA Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build iOS
+        run: |
+          PROJECT=$(find KunefeCraft -name "*.xcodeproj" -type d | head -n 1)
+          xcodebuild \
+            -project "$PROJECT" \
+            -scheme KunefeCraft \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Create IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/*.app Payload/
+          zip -r KunefeCraft.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KunefeCraft-IPA
+          path: KunefeCraft.ipa
